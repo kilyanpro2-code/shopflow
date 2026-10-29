@@ -8,4 +8,5 @@ include_directories(.)
 add_executable(shopflow
         main.c
         types.h
-        utils.h)
+        utils.h
+        command.h)
