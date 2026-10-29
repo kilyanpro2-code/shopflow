@@ -13,12 +13,12 @@
 void viderBuffer (void);
 
 /*lit juste une ligne dans dest*/
-int lireLigne(char *dest, size_t taille)
+int lireLigne(char *dest, size_t taille);
 
 /*affiche invite et apres il lit une chaine NON VIDE*/
 void lireChaine(const char *invite, char *dest, size_t taille);
 
-
+/*permet de prendre un chiffre entre min et max*/
 int lireEntier(const char *invite, int min, int max);
 
 float lireFloat(const char *invite, float min, float max);
@@ -31,6 +31,25 @@ void pause(void);
 
 int estChaineNonVide(const char *s);
 
+int estNombreChiffres(const char *s, size_t n);
+
+/* Code postal : 5 chiffres. */
+int validerCodePostal(const char *cp);
+
+/* Telephone : 10 chiffres. */
+int validerTelephone(const char *tel);
+
+/* Email : contient un seul '@', texte avant, un '.' apres le '@', pas d'espace. */
+int validerEmail(const char *email);
+
+/* 1 si l'annee est bissextile. */
+int estBissextile(int annee);
+
+/* Nombre de jours du mois (tient compte des annees bissextiles), 0 si mois invalide. */
+int joursDansMois(int mois, int annee);
+
+/* Date valide : 2000 <= annee <= 2100, 1 <= mois <= 12, jour coherent. */
+int validerDate(int jour, int mois, int annee);
 #endif //SHOPFLOW_UTILS_H
 
 
