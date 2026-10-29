@@ -11,7 +11,6 @@
 #define TAILLE_TAMPON 256
 
 /*void viderBuffer (void)*/
-
 int lireLigne(char *dest, size_t taille);
 
 void lireChaine(const char *invite, char *dest, size_t taille);
