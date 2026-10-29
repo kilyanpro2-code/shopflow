@@ -29,6 +29,7 @@ int lireOuiNon(const char *invite);
 
 void pause(void);
 
+/* Validation des données */
 int estChaineNonVide(const char *s);
 
 int estNombreChiffres(const char *s, size_t n);
