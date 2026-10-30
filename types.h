@@ -1,3 +1,7 @@
+//
+// Created by kilya on 29/10/2026.
+//
+
 #ifndef SHOPFLOW_TYPES_H
 #define SHOPFLOW_TYPES_H
 typedef struct
