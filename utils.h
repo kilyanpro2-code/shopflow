@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>
-#include "types.h"      /* Date et Adresse sont definis dans types.h */
+#include "types.h"
 
 /* ---------- Constantes ---------- */
 #define TAILLE_BUFFER        256   /* taille du tampon de lecture d'une ligne */
