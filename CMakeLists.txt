@@ -9,4 +9,5 @@ add_executable(shopflow
         main.c
         types.h
         utils.h
-        command.h)
+        command.h
+        utils.c)

@@ -14,9 +14,17 @@
 #define LONGUEUR_TELEPHONE    10   /* 10 chiffres                             */
 #define LONGUEUR_CODE_POSTAL   5   /* 5 chiffres                              */
 
-/* Tailles des champs de Adresse : a definir dans types.h (et a utiliser
- * pour declarer les tableaux : char rue[TAILLE_RUE]; ...), valeurs du sujet :
- *   TAILLE_RUE 80    TAILLE_VILLE 50    TAILLE_PAYS 50                      */
+#define TAILLE_RUE   80
+#define TAILLE_VILLE 50
+#define TAILLE_PAYS  50
+
+typedef struct
+{
+    char rue[TAILLE_RUE];
+    char ville[TAILLE_VILLE];
+    char codePostal[6];
+    char pays[TAILLE_PAYS];
+};
 
 /* ---------- Saisie securisee ---------- */
 /* Lit une ligne complete (sans le '\n'). Tampon vide si la lecture echoue. */
