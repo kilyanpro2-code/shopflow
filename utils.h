@@ -18,14 +18,6 @@
 #define TAILLE_VILLE 50
 #define TAILLE_PAYS  50
 
-typedef struct
-{
-    char rue[TAILLE_RUE];
-    char ville[TAILLE_VILLE];
-    char codePostal[6];
-    char pays[TAILLE_PAYS];
-};
-
 /* ---------- Saisie securisee ---------- */
 /* Lit une ligne complete (sans le '\n'). Tampon vide si la lecture echoue. */
 void lireLigne(char *buffer, int taille);
