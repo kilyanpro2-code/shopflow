@@ -42,9 +42,12 @@ int choisirClient(Boutique *b)
 
     id = saisirEntier("Id du client : ", 1, ID_MAX);
     position = trouverClientParId(b, id);
-    if (position != -1 && b->clients[position].actif == 0)
+    if (position != -1)
     {
-        position = -1;
+        if (b->clients[position].actif == 0)
+        {
+            position = -1;
+        }
     }
     if (position == -1)
     {
@@ -190,6 +193,11 @@ void modifierClient(Boutique *b)
             case 5:
             {
                 saisirAdresse(&c->adresse);
+                break;
+            }
+            default:
+            {
+                afficherErreur("Choix invalide.");
                 break;
             }
         }
