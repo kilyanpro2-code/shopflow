@@ -19,32 +19,18 @@
  * ========================================================================== */
 #include <stdio.h>
 #include <stdlib.h>
+#include "types.h"
+#include "produit.h"
+#include "initialisation.h"
+#include "utils.h"
 
-/* --------------------------------------------------------------------------
- * Lecture d'un choix au clavier (version simple, suffisant pour demarrer).
- * A remplacer plus tard par une saisie securisee (module utils.c).
- * -------------------------------------------------------------------------- */
-static int lireChoix(void)
-{
-    int choix;
-    printf("  Votre choix : ");
-    if (scanf("%d", &choix) != 1)
-    {
-        exit(EXIT_FAILURE); /* entree fermee : on quitte proprement */
-    }
-    return choix;
-}
 
 /* ==========================================================================
  * STUBS : affichent un message pour PROUVER que l'appel arrive.
  * A REMPLACER par les vraies fonctions des modules au fil des seances.
  * ========================================================================== */
 
-/* --- Module PRODUITS ------------------------------------------------------ */
-void ajouterProduit(void)      { printf("  [STUB] ajouterProduit - a implementer dans produit.c\n"); }
-void modifierProduit(void)     { printf("  [STUB] modifierProduit - a implementer dans produit.c\n"); }
-void supprimerProduit(void)    { printf("  [STUB] supprimerProduit - a implementer dans produit.c\n"); }
-void afficherCatalogue(void)   { printf("  [STUB] afficherCatalogue - a implementer dans produit.c\n"); }
+
 
 /* --- Module CLIENTS ------------------------------------------------------- */
 void ajouterClient(void)       { printf("  [STUB] ajouterClient - a implementer dans client.c\n"); }
@@ -64,7 +50,7 @@ void afficherChiffreAffaires(void) { printf("  [STUB] afficherChiffreAffaires - 
  * Pour ajouter une fonctionnalite : un printf + un case + la borne max.
  * ========================================================================== */
 
-static void menuProduits(void)
+static void menuProduits(Boutique *b)
 {
     int choix;
     do
@@ -74,15 +60,17 @@ static void menuProduits(void)
         printf("  2. Modifier un produit\n");
         printf("  3. Supprimer un produit\n");
         printf("  4. Afficher le catalogue\n");
+        printf("  5. Rechercher un produit\n");
         printf("  0. Retour au menu principal\n");
-        choix = lireChoix();
+        choix = saisirEntier("  Votre choix : ", 0, 5);
 
         switch (choix)
         {
-            case 1: ajouterProduit();    break;
-            case 2: modifierProduit();   break;
-            case 3: supprimerProduit();  break;
-            case 4: afficherCatalogue(); break;
+            case 1: ajouterProduit(b);    break;
+            case 2: modifierProduit(b);   break;
+            case 3: supprimerProduit(b);  break;
+            case 4: afficherCatalogue(b); break;
+            case 5: rechercherProduit(b); break;
             case 0:                      break; /* retour automatique */
             default: printf("  [!] Choix invalide.\n"); break;
         }
@@ -100,7 +88,7 @@ static void menuClients(void)
         printf("  3. Supprimer un client\n");
         printf("  4. Afficher la liste des clients\n");
         printf("  0. Retour au menu principal\n");
-        choix = lireChoix();
+        choix = saisirEntier("  Votre choix : ", 0, 4);
 
         switch (choix)
         {
@@ -123,7 +111,7 @@ static void menuCommandes(void)
         printf("  1. Creer une commande\n");
         printf("  2. Afficher une commande\n");
         printf("  0. Retour au menu principal\n");
-        choix = lireChoix();
+        choix = saisirEntier("  Votre choix : ", 0, 2);
 
         switch (choix)
         {
@@ -135,19 +123,21 @@ static void menuCommandes(void)
     } while (choix != 0);
 }
 
-static void menuStatistiques(void)
+static void menuStatistiques(Boutique *b)
 {
     int choix;
     do
     {
         printf("\n===== STATISTIQUES =====\n");
         printf("  1. Chiffre d'affaires global\n");
+        printf("  2. Alertes de stock\n");
         printf("  0. Retour au menu principal\n");
-        choix = lireChoix();
+        choix = saisirEntier("  Votre choix : ", 0, 2);
 
         switch (choix)
         {
             case 1: afficherChiffreAffaires(); break;
+            case 2: afficherAlertesStock(b); break;
             case 0:                            break;
             default: printf("  [!] Choix invalide.\n"); break;
         }
@@ -157,11 +147,15 @@ static void menuStatistiques(void)
 /* ==========================================================================
  * PROGRAMME PRINCIPAL
  * ========================================================================== */
-int main(void)
-{
+int main(void) {
     int choix;
-/**********************/
-    printf("hello world\n");
+    Boutique boutique;
+    if (initialiserDonneesTest(&boutique) == 0)
+    {
+        printf("Erreur memoire\n");
+        return 1;
+    }
+
     printf("==============================================\n");
     printf("  SHOPFLOW - Boutique en ligne (squelette)\n");
     printf("==============================================\n");
@@ -174,18 +168,18 @@ int main(void)
         printf("  3. Gestion des commandes\n");
         printf("  4. Statistiques\n");
         printf("  0. Quitter\n");
-        choix = lireChoix();
+        choix = saisirEntier(" Votre choix : ", 0, 4);
 
         switch (choix)
         {
-            case 1: menuProduits();     break;
+            case 1: menuProduits(&boutique);     break;
             case 2: menuClients();      break;
             case 3: menuCommandes();    break;
-            case 4: menuStatistiques(); break;
+            case 4: menuStatistiques(&boutique); break;
             case 0: printf("\n  Au revoir !\n"); break;
             default: printf("  [!] Choix invalide.\n"); break;
         }
     } while (choix != 0);
-
+    detruireBoutique(&boutique);
     return EXIT_SUCCESS;
 }
