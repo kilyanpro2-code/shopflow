@@ -1,5 +1,9 @@
 /* utils.c - Implementation du module "Saisie & validation" */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "utils.h"
 
 /* ====================== Saisie securisee ====================== */
@@ -9,16 +13,21 @@ void lireLigne(char *buffer, int taille)
     int longueur;
     char reste[TAILLE_BUFFER];
     bool fini = false;
+    bool ligneComplete = false;
 
     buffer[0] = '\0';
     if (fgets(buffer, taille, stdin) != NULL)
     {
         longueur = strlen(buffer);
-        if (longueur > 0 && buffer[longueur - 1] == '\n')
+        if (longueur > 0)
         {
-            buffer[longueur - 1] = '\0';
+            if (buffer[longueur - 1] == '\n')
+            {
+                buffer[longueur - 1] = '\0';
+                ligneComplete = true;
+            }
         }
-        else
+        if (!ligneComplete)
         {
             /* Ligne trop longue : on jette le reste jusqu'au '\n' */
             while (!fini)
@@ -458,6 +467,16 @@ void afficherSeparateur(char symbole)
         printf("%c", symbole);
     }
     printf("\n");
+}
+
+void afficherEspaces(int nb)
+{
+    int i;
+
+    for (i = 0; i < nb; i++)
+    {
+        printf(" ");
+    }
 }
 
 void afficherTitre(char *titre)
