@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include "initialisation.h"
 #include <string.h>
+
+/* Crée avec malloc le catalogue (8 produits) et les clients (5) de démo, puis règle les compteurs.
+Renvoie 1 si tout a marché, 0 si un malloc a échoué. */
 int initialiserDonneesTest(Boutique *b)
 {
     b->produits = (Produit*) malloc(10 * sizeof(Produit));
@@ -31,6 +34,8 @@ int initialiserDonneesTest(Boutique *b)
     b->clients = (Client*) malloc(8 * sizeof(Client));
     if (b->clients == NULL)
     {
+        /* Le malloc des clients a raté : on libère les produits déjà réservés,
+   sinon fuite mémoire (le main s'arrête sans appeler detruireBoutique). */
         free(b->produits);
         return 0;
     }
@@ -57,11 +62,16 @@ int initialiserDonneesTest(Boutique *b)
     }
     printf("%d clients charges\n", b->nbClients);
     strcpy (b->nom, "ShopFlow");
+    /* Compteurs : la boutique attribue elle-même les numéros (jamais de doublon).
+   Prochaine commande : 1001 (comme dans le sujet). Prochain client : 6 (on a déjà les id de 1 à 5). */
     b->numeroSuivant = 1001;
     b->idClientSuivant = 6;
     return 1;
 }
 
+/* Libère toute la mémoire réservée avec malloc :
+les lignes de chaque commande, puis les commandes de chaque client, puis les clients et les produits.
+Cet ordre évite les fuites : libérer un client d'abord ferait perdre l'adresse de ses commandes. */
 void detruireBoutique(Boutique *b)
 {
     for (int i = 0; i < b->nbClients; i++)
@@ -75,3 +85,4 @@ void detruireBoutique(Boutique *b)
         free(b->clients);
         free(b->produits);
 }
+
