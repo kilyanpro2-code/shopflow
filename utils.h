@@ -7,10 +7,8 @@
 #ifndef UTILS_H
 #define UTILS_H
 
-#include <stdio.h>
-#include <string.h>
 #include <stdbool.h>
-#include "types.h"
+#include "types.h"      /* Date et Adresse sont definis dans types.h */
 
 /* ---------- Constantes ---------- */
 #define TAILLE_BUFFER        256   /* taille du tampon de lecture d'une ligne */
@@ -20,9 +18,12 @@
 #define LONGUEUR_TELEPHONE    10   /* 10 chiffres                             */
 #define LONGUEUR_CODE_POSTAL   5   /* 5 chiffres                              */
 
-#define TAILLE_RUE   80
-#define TAILLE_VILLE 50
-#define TAILLE_PAYS  50
+/* Tailles des champs texte de Adresse (valeurs du sujet). Elles doivent
+ * correspondre aux tableaux declares dans types.h :
+ * char rue[80]; char ville[50]; char pays[50];                              */
+#define TAILLE_RUE      80
+#define TAILLE_VILLE    50
+#define TAILLE_PAYS     50
 
 /* ---------- Saisie securisee ---------- */
 /* Lit une ligne complete (sans le '\n'). Tampon vide si la lecture echoue. */
@@ -63,6 +64,7 @@ bool contientMotCle(char *texte, char *motCle);
 
 /* ---------- Affichage formate ---------- */
 void afficherSeparateur(char symbole);
+void afficherEspaces(int nb);          /* affiche nb espaces (rien si nb <= 0) */
 void afficherTitre(char *titre);
 void afficherDate(Date *d);
 void afficherAdresse(Adresse *a);
