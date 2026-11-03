@@ -1,6 +1,10 @@
 
 // Created by Phat on 02/11/2026.
 //
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 #include "client.h"
 #include "utils.h"
 
@@ -271,16 +275,20 @@ void afficherListeClients(Boutique *b)
     int nbAffiches = 0;
 
     afficherTitre("LISTE DES CLIENTS");
-    printf("Id\tClient\t\t\tCommandes\tCA HT\n");
+    printf("Id\tClient");
+    afficherEspaces(LARGEUR_NOM_LISTE - 6);
+    printf("Commandes\tCA HT\n");
     afficherSeparateur('-');
 
     for (i = 0; i < b->nbClients; i++)
     {
         if (b->clients[i].actif == 1)
         {
-            printf("%d\t%s %s\t\t%d\t\t", b->clients[i].idClient,
-                   b->clients[i].prenom, b->clients[i].nom,
-                   b->clients[i].nbCommandes);
+            printf("%d\t%s %s", b->clients[i].idClient,
+                   b->clients[i].prenom, b->clients[i].nom);
+            afficherEspaces(LARGEUR_NOM_LISTE - 1 - (int)strlen(b->clients[i].prenom)
+                            - (int)strlen(b->clients[i].nom));
+            printf("%d\t\t", b->clients[i].nbCommandes);
             afficherMontant(chiffreAffairesClient(&b->clients[i]));
             printf("\n");
             nbAffiches++;
