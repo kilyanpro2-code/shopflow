@@ -22,9 +22,6 @@ affiche les menus, puis libère toute la mémoire à la fin. */
 void creerCommande(void)       { printf("  [STUB] creerCommande - a implementer dans commande.c\n"); }
 void afficherUneCommande(void) { printf("  [STUB] afficherUneCommande - a implementer dans commande.c\n"); }
 
-/* --- Module STATISTIQUES -------------------------------------------------- */
-void afficherChiffreAffaires(void) { printf("  [STUB] afficherChiffreAffaires - a implementer dans statistique.c\n"); }
-
 /* ==========================================================================
  * SOUS-MENUS : un seul motif a retenir, applique 4 fois.
  * Pour ajouter une fonctionnalite : un printf + un case + la borne max.
