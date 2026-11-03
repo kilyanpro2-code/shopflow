@@ -2,11 +2,11 @@
 // Created by kilya on 31/10/2026.
 //
 
-#ifndef SHOPFLOW_UTILS_H
-#define SHOPFLOW_UTILS_H
 #ifndef UTILS_H
 #define UTILS_H
 
+#include <stdio.h>
+#include <string.h>
 #include <stdbool.h>
 #include "types.h"      /* Date et Adresse sont definis dans types.h */
 
@@ -73,4 +73,3 @@ void afficherErreur(char *message);
 void afficherSucces(char *message);
 
 #endif /* UTILS_H */
-#endif //SHOPFLOW_UTILS_H
