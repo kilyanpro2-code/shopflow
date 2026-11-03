@@ -8,6 +8,7 @@ affiche les menus, puis libère toute la mémoire à la fin. */
 #include "initialisation.h"
 #include "utils.h"
 #include "client.h"
+#include "statistique.h"
 
 /* ==========================================================================
  * STUBS : affichent un message pour PROUVER que l'appel arrive.
@@ -111,15 +112,21 @@ static void menuStatistiques(Boutique *b)
     {
         printf("\n===== STATISTIQUES =====\n");
         printf("  1. Chiffre d'affaires global\n");
-        printf("  2. Alertes de stock\n");
+        printf("  2. Chiffre d'affaires par periode\n");
+        printf("  3. Palmares des produits\n");
+        printf("  4. Palmares des clients\n");
+        printf("  5. Alertes de stock\n");
         printf("  0. Retour au menu principal\n");
-        choix = saisirEntier("  Votre choix : ", 0, 2);
+        choix = saisirEntier("  Votre choix : ", 0, 5);
 
         switch (choix)
         {
-            case 1: afficherChiffreAffaires(); break;
-            case 2: afficherAlertesStock(b); break;
-            case 0:                            break;
+            case 1: afficherChiffreAffaires(b);        break;
+            case 2: afficherChiffreAffairesPeriode(b); break;
+            case 3: afficherPalmaresProduits(b);       break;
+            case 4: afficherPalmaresClients(b);        break;
+            case 5: afficherAlertesStock(b);           break;
+            case 0:                                    break;
             default: printf("  [!] Choix invalide.\n"); break;
         }
     } while (choix != 0);
