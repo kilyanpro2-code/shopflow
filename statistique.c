@@ -1,274 +1,204 @@
 //
-// Created by Phat on 02/11/2026.
+// Created by Phat on 31/10/2026.
 //
+/* - Chiffre d'affaires et palmares - */
 #include "statistique.h"
 #include "client.h"
 #include "utils.h"
 
-/* ================================ Tri ================================ */
-
-void trierRangsDecroissant(int *rang, float *valeurs, int n)
+/* - CHIFFRE D'AFFAIRES - */
+void calculerChiffreAffaires(Boutique *b, int mois, int annee, float *totalHT, float *totalTTC)
 {
-    int i, j, max, temp;
-
-    for (i = 0; i < n - 1; i++)
-    {
-        max = i;
-        for (j = i + 1; j < n; j++)
-        {
-            if (valeurs[rang[j]] > valeurs[rang[max]])
-            {
-                max = j;
-            }
-        }
-        if (max != i)
-        {
-            temp = rang[i];
-            rang[i] = rang[max];
-            rang[max] = temp;
-        }
-    }
-}
-
-/* ========================= Chiffre d'affaires ======================== */
-
-void calculerChiffreAffaires(Boutique *b, int mois, int annee, float *ht, float *ttc)
-{
-    int i, j;
-    Commande *cmd;
-    bool retenue;
-
-    *ht = 0;
-    *ttc = 0;
-
+    int i;
+    int j;
+    Commande *commande;
+    *totalHT = 0;
+    *totalTTC = 0;
     for (i = 0; i < b->nbClients; i++)
     {
         for (j = 0; j < b->clients[i].nbCommandes; j++)
         {
-            cmd = &b->clients[i].commandes[j];
-            retenue = true;
-            if (strcmp(cmd->statut, "ANNULEE") == 0)
+            commande = &b->clients[i].commandes[j];
+            if (commandeEstAnnulee(commande) == 0
+                && (annee == 0 || commande->dateCommande.annee == annee)
+                && (mois == 0 || commande->dateCommande.mois == mois))
             {
-                retenue = false;
-            }
-            if (annee != TOUTES_ANNEES && cmd->dateCommande.annee != annee)
-            {
-                retenue = false;
-            }
-            if (mois != TOUS_MOIS && cmd->dateCommande.mois != mois)
-            {
-                retenue = false;
-            }
-            if (retenue)
-            {
-                *ht += cmd->montantHT;
-                *ttc += cmd->montantTTC;
+                *totalHT = *totalHT + commande->montantHT;
+                *totalTTC = *totalTTC + commande->montantTTC;
             }
         }
     }
 }
-
 void afficherChiffreAffaires(Boutique *b)
 {
-    float ht, ttc;
-
-    afficherTitre("CHIFFRE D'AFFAIRES DE LA BOUTIQUE");
-    calculerChiffreAffaires(b, TOUS_MOIS, TOUTES_ANNEES, &ht, &ttc);
-    printf("Total HT  : ");
-    afficherMontant(ht);
-    printf("\nTotal TTC : ");
-    afficherMontant(ttc);
-    printf("\n");
+    float totalHT;
+    float totalTTC;
+    afficherTitre("CHIFFRE D'AFFAIRES GLOBAL");
+    calculerChiffreAffaires(b, 0, 0, &totalHT, &totalTTC);
+    printf("  Chiffre d'affaires HT  : %.2f EUR\n", totalHT);
+    printf("  Chiffre d'affaires TTC : %.2f EUR\n", totalTTC);
 }
-
 void afficherChiffreAffairesPeriode(Boutique *b)
 {
-    int mois, annee;
-    float ht, ttc;
+    float totalHT;
+    float totalTTC;
+    int mois;
+    int annee;
 
     afficherTitre("CHIFFRE D'AFFAIRES PAR PERIODE");
-    annee = saisirEntier("Annee : ", ANNEE_MIN, ANNEE_MAX);
-    mois = saisirEntier("Mois (1-12, 0 pour toute l'annee) : ", 0, 12);
-
-    calculerChiffreAffaires(b, mois, annee, &ht, &ttc);
-    if (mois == TOUS_MOIS)
-    {
-        printf("Annee %d\n", annee);
-    }
-    else
-    {
-        printf("Mois %d/%d\n", mois, annee);
-    }
-    printf("Total HT  : ");
-    afficherMontant(ht);
-    printf("\nTotal TTC : ");
-    afficherMontant(ttc);
-    printf("\n");
+    annee = lireEntierBorne("  Annee (2000 a 2100) : ", 2000, 2100);
+    mois = lireEntierBorne("  Mois (1 a 12, ou 0 pour toute l'annee) : ", 0, 12);
+    calculerChiffreAffaires(b, mois, annee, &totalHT, &totalTTC);
+    printf("  Chiffre d'affaires HT  : %.2f EUR\n", totalHT);
+    printf("  Chiffre d'affaires TTC : %.2f EUR\n", totalTTC);
 }
-
-/* ============================== Palmares ============================= */
-
-int indexProduitParReference(Boutique *b, char *reference)
+/* - TRI ET PALMARES - */
+void trierClassement(Classement tab[], int taille)
 {
     int i;
-    int position = -1;
+    int j;
+    float tempValeur;
+    char tempLibelle[130];
+    for (i = 0; i < taille - 1; i++)
+    {
+        for (j = 0; j < taille - 1 - i; j++)
+        {
+            if (tab[j].valeur < tab[j + 1].valeur)
+            {
+                tempValeur = tab[j].valeur;
+                tab[j].valeur = tab[j + 1].valeur;
+                tab[j + 1].valeur = tempValeur;
 
-    for (i = 0; i < b->nbProduits && position == -1; i++)
+                strcpy(tempLibelle, tab[j].libelle);
+                strcpy(tab[j].libelle, tab[j + 1].libelle);
+                strcpy(tab[j + 1].libelle, tempLibelle);
+            }
+        }
+    }
+}
+int positionProduitDansCatalogue(Boutique *b, char reference[])
+{
+    int i;
+    for (i = 0; i < b->nbProduits; i++)
     {
         if (strcmp(b->produits[i].reference, reference) == 0)
         {
-            position = i;
+            return i;
         }
     }
-    return position;
+    return -1;
 }
-
+void ajouterVentesCommande(Boutique *b, Commande *commande, Classement tab[])
+{
+    int k;
+    int p;
+    for (k = 0; k < commande->nbLignes; k++)
+    {
+        p = positionProduitDansCatalogue(b, commande->lignes[k].refProduit);
+        if (p != -1)
+        {
+            tab[p].valeur = tab[p].valeur + commande->lignes[k].quantite;
+        }
+    }
+}
 void afficherPalmaresProduits(Boutique *b)
 {
-    float *ventes = NULL;
-    int *rang = NULL;
-    int i, j, k, p;
+    Classement *tab;
+    int i;
+    int j;
+    int quantite;
     int nbAffiches = 0;
-    Commande *cmd;
 
-    afficherTitre("PALMARES DES PRODUITS");
-
+    afficherTitre("PALMARES PRODUITS (TOP 5)");
     if (b->nbProduits == 0)
     {
-        printf("Aucun produit au catalogue.\n");
+        printf("  Le catalogue est vide.\n");
     }
     else
     {
-        ventes = (float *)calloc(b->nbProduits, sizeof(float));
-        rang = (int *)malloc(b->nbProduits * sizeof(int));
-
-        if (ventes == NULL || rang == NULL)
+        tab = (Classement *) malloc(b->nbProduits * sizeof(Classement));
+        if (tab == NULL)
         {
             afficherErreur("Memoire insuffisante.");
         }
         else
         {
-            /* 1. Quantite vendue de chaque produit (commandes annulees exclues) */
+            for (i = 0; i < b->nbProduits; i++)
+            {
+                strcpy(tab[i].libelle, b->produits[i].reference);
+                strcat(tab[i].libelle, " - ");
+                strcat(tab[i].libelle, b->produits[i].designation);
+                tab[i].valeur = 0;
+            }
             for (i = 0; i < b->nbClients; i++)
             {
                 for (j = 0; j < b->clients[i].nbCommandes; j++)
                 {
-                    cmd = &b->clients[i].commandes[j];
-                    if (strcmp(cmd->statut, "ANNULEE") != 0)
+                    if (commandeEstAnnulee(&b->clients[i].commandes[j]) == 0)
                     {
-                        for (k = 0; k < cmd->nbLignes; k++)
-                        {
-                            p = indexProduitParReference(b, cmd->lignes[k].refProduit);
-                            if (p != -1)
-                            {
-                                ventes[p] += cmd->lignes[k].quantite;
-                            }
-                        }
+                        ajouterVentesCommande(b, &b->clients[i].commandes[j], tab);
                     }
                 }
             }
-
-            /* 2. Tri des indices de produits par quantite decroissante */
-            for (i = 0; i < b->nbProduits; i++)
+            trierClassement(tab, b->nbProduits);
+            for (i = 0; i < TAILLE_PALMARES && i < b->nbProduits; i++)
             {
-                rang[i] = i;
-            }
-            trierRangsDecroissant(rang, ventes, b->nbProduits);
-
-            /* 3. Affichage des meilleures ventes */
-            for (i = 0; i < b->nbProduits; i++)
-            {
-                p = rang[i];
-                if (nbAffiches < TAILLE_PODIUM && ventes[p] > 0)
+                if (tab[i].valeur > 0)
                 {
+                    quantite = tab[i].valeur;   /* float -> int */
+                    printf("  %d. %s : %d vendus\n", i + 1, tab[i].libelle, quantite);
                     nbAffiches++;
-                    printf("%d.\t%s\t%s\t%d vendu(s)\n", nbAffiches,
-                           b->produits[p].reference, b->produits[p].designation,
-                           (int)ventes[p]);
                 }
             }
             if (nbAffiches == 0)
             {
-                printf("Aucune vente enregistree.\n");
+                printf("  Aucune vente enregistree.\n");
             }
-        }
-
-        if (ventes != NULL)
-        {
-            free(ventes);
-            ventes = NULL;
-        }
-        if (rang != NULL)
-        {
-            free(rang);
-            rang = NULL;
+            free(tab);
         }
     }
 }
 
 void afficherPalmaresClients(Boutique *b)
 {
-    float *ca = NULL;
-    int *rang = NULL;
-    int i, c;
-    int nbAffiches = 0;
-
-    afficherTitre("PALMARES DES CLIENTS");
-
+    Classement *tab;
+    int i;
+    int nb = 0;
+    afficherTitre("PALMARES CLIENTS (PAR CA HT)");
     if (b->nbClients == 0)
     {
-        printf("Aucun client enregistre.\n");
+        printf("  Aucun client enregistre.\n");
     }
     else
     {
-        ca = (float *)malloc(b->nbClients * sizeof(float));
-        rang = (int *)malloc(b->nbClients * sizeof(int));
-
-        if (ca == NULL || rang == NULL)
+        tab = (Classement *) malloc(b->nbClients * sizeof(Classement));
+        if (tab == NULL)
         {
             afficherErreur("Memoire insuffisante.");
         }
         else
         {
-            /* 1. Chiffre d'affaires de chaque client et indices de depart */
             for (i = 0; i < b->nbClients; i++)
             {
-                ca[i] = chiffreAffairesClient(&b->clients[i]);
-                rang[i] = i;
-            }
-
-            /* 2. Tri des indices de clients par chiffre d'affaires decroissant */
-            trierRangsDecroissant(rang, ca, b->nbClients);
-
-            /* 3. Affichage des clients qui ont genere du chiffre d'affaires */
-            for (i = 0; i < b->nbClients; i++)
-            {
-                c = rang[i];
-                if (ca[c] > 0)
+                if (b->clients[i].actif == 1)
                 {
-                    nbAffiches++;
-                    printf("%d.\t%s %s\t%d commande(s)\t", nbAffiches,
-                           b->clients[c].prenom, b->clients[c].nom,
-                           nbCommandesNonAnnulees(&b->clients[c]));
-                    afficherMontant(ca[c]);
-                    printf("\n");
+                    strcpy(tab[nb].libelle, b->clients[i].prenom);
+                    strcat(tab[nb].libelle, " ");
+                    strcat(tab[nb].libelle, b->clients[i].nom);
+                    tab[nb].valeur = chiffreAffairesClient(&b->clients[i]);
+                    nb++;
                 }
             }
-            if (nbAffiches == 0)
+            trierClassement(tab, nb);
+            for (i = 0; i < nb; i++)
             {
-                printf("Aucun chiffre d'affaires enregistre.\n");
+                printf("  %d. %s : %.2f EUR HT\n", i + 1, tab[i].libelle, tab[i].valeur);
             }
-        }
-
-        if (ca != NULL)
-        {
-            free(ca);
-            ca = NULL;
-        }
-        if (rang != NULL)
-        {
-            free(rang);
-            rang = NULL;
+            if (nb == 0)
+            {
+                printf("  Aucun client actif.\n");
+            }
+            free(tab);
         }
     }
 }
