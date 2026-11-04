@@ -68,7 +68,7 @@ int agrandirTableauClients(Boutique *b){
         nouvelleCapacite = b->capaciteClients * 2;
         nouveauTableau = (Client *) realloc(b->clients, nouvelleCapacite * sizeof(Client));
     }
-    if (nouveauTableau == NULL)   /* en cas d'echec, b->clients n'a pas ete touche */{
+    if (nouveauTableau == NULL){
         afficherErreur("Memoire insuffisante.");
         return 0;
     }
