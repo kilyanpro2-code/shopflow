@@ -3,13 +3,16 @@
 //
 /* - Saisie et verification des donnees - */
 #include "utils.h"
-
+#include <stdlib.h>
 /* - Affichage - */
 void afficherTitre(char titre[]){
     printf("\n===== %s =====\n", titre);
 }
 void afficherErreur(char message[]){
     printf("  [!] %s\n", message);
+}
+void afficherSucces(char message[]){
+    printf("  [OK] %s\n", message);
 }
 /* - Verification - */
 int contientQueDesChiffres(char texte[]){
@@ -51,6 +54,9 @@ int validerChiffres(char texte[], int nombre)
         return 1;
     }
     return 0;
+}
+int contientMotCle(char texte[], char motCle[]){
+    return strstr(texte, motCle) != NULL;
 }
 /* - Saisie - */
 void lireLigne(char ligne[], int taille)
@@ -136,4 +142,24 @@ void lireChiffres(char message[], char destination[], int tailleMax, int nombre)
             printf("  [!] Il faut exactement %d chiffres.\n", nombre);
         }
     } while (valide == 0);
+}
+int saisirEntier(char message[], int min, int max){
+    return lireEntierBorne(message, min, max);
+}
+void saisirChaine(char destination[], int taille, char message[]){
+    lireTexte(message, destination, taille);
+}
+float saisirReel(char message[], float min, float max){
+    char ligne[200];
+    char *fin;
+    float valeur;
+    while (1){
+        printf("%s", message);
+        lireLigne(ligne, sizeof(ligne));
+        valeur = (float) strtod(ligne, &fin);
+        if (fin != ligne && *fin == '\0' && valeur >= min && valeur <= max){
+            return valeur;
+        }
+        printf("  [!] Saisissez un nombre entre %.2f et %.2f.\n", min, max);
+    }
 }
