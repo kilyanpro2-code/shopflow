@@ -11,8 +11,7 @@ void ajouterClient(Boutique *b);
 void modifierClient(Boutique *b);
 void supprimerClient(Boutique *b);
 void afficherListeClients(Boutique *b);
-void afficherUnClient(Boutique *b);
-
+void afficherClient(Boutique *b);
 /* - Fonctions utilisables par les autres modules - */
 int trouverIndiceClient(Boutique *b, int idClient);
 int commandeEstAnnulee(Commande *commande);
