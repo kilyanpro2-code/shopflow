@@ -8,26 +8,20 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 #include "types.h"
+#define TAILLE_PALMARES 5
 
-/* ---------- Constantes ---------- */
-#define TAILLE_PODIUM   5
-#define TOUS_MOIS       0
-#define TOUTES_ANNEES   0
+typedef struct{
+    char libelle[130];
+    float valeur;
+} Classement;
 
-/* ---------- Tri ---------- */
+void calculerChiffreAffaires(Boutique *b, int mois, int annee, float *totalHT, float *totalTTC);
 
-void trierRangsDecroissant(int *rang, float *valeurs, int n);
-
-/* ---------- Chiffre d'affaires (commandes annulees exclues) ---------- */
-void calculerChiffreAffaires(Boutique *b, int mois, int annee, float *ht, float *ttc);
+/* - Fonctions appelees depuis le menu statistiques de main.c - */
 void afficherChiffreAffaires(Boutique *b);
 void afficherChiffreAffairesPeriode(Boutique *b);
-
-/* ---------- Palmares ---------- */
-int indexProduitParReference(Boutique *b, char *reference);
 void afficherPalmaresProduits(Boutique *b);
 void afficherPalmaresClients(Boutique *b);
 
-#endif /* STATISTIQUE_H */
+#endif
