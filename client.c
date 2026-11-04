@@ -5,20 +5,25 @@
 #include "client.h"
 #include "utils.h"
 
-/* - OUTILS UTILISABLES PAR LES AUTRES MODULES - */
-int trouverIndiceClient(Boutique *b, int idClient)
-{
+#define TAILLE_NOM 50
+#define TAILLE_PRENOM 50
+#define TAILLE_EMAIL 80
+#define TAILLE_TELEPHONE 15
+#define TAILLE_RUE 80
+#define TAILLE_VILLE 50
+#define TAILLE_CODE_POSTAL 6
+#define TAILLE_PAYS 50
+/* - OUTILS UTILISABLES PAR LES AUTRES MODULE - */
+int trouverIndiceClient(Boutique *b, int idClient){
     int i;
     for (i = 0; i < b->nbClients; i++){
-        if (b->clients[i].idClient == idClient)
-        {
+        if (b->clients[i].idClient == idClient){
             return i;
         }
     }
     return -1;
 }
-int commandeEstAnnulee(Commande *commande)
-{
+int commandeEstAnnulee(Commande *commande){
     if (strcmp(commande->statut, "ANNULEE") == 0){
         return 1;
     }
@@ -27,7 +32,6 @@ int commandeEstAnnulee(Commande *commande)
 float chiffreAffairesClient(Client *client){
     int i;
     float total = 0;
-
     for (i = 0; i < client->nbCommandes; i++){
         if (commandeEstAnnulee(&client->commandes[i]) == 0){
             total = total + client->commandes[i].montantHT;
@@ -37,8 +41,7 @@ float chiffreAffairesClient(Client *client){
 }
 int calculerPointsFidelite(float montantTTC){
     int points;
-
-    points = montantTTC / 10;
+    points = (int) (montantTTC / 10);
     return points;
 }
 void ajouterPointsFidelite(Client *client, int points){
@@ -65,7 +68,7 @@ int agrandirTableauClients(Boutique *b){
         nouvelleCapacite = b->capaciteClients * 2;
         nouveauTableau = (Client *) realloc(b->clients, nouvelleCapacite * sizeof(Client));
     }
-    if (nouveauTableau == NULL){
+    if (nouveauTableau == NULL)   /* en cas d'echec, b->clients n'a pas ete touche */{
         afficherErreur("Memoire insuffisante.");
         return 0;
     }
@@ -76,42 +79,43 @@ int agrandirTableauClients(Boutique *b){
 int emailDejaUtilise(Boutique *b, char email[], int idAIgnorer){
     int i;
     for (i = 0; i < b->nbClients; i++){
-        if (b->clients[i].idClient != idAIgnorer && strcmp(b->clients[i].email, email) == 0)
-        {
+        if (b->clients[i].idClient != idAIgnorer && strcmp(b->clients[i].email, email) == 0){
             return 1;
         }
     }
     return 0;
 }
-void saisirEmailUnique(Boutique *b, Client *client)
-{
+void saisirEmailUnique(Boutique *b, Client *client){
     int dejaPris;
     do{
-        lireEmail("  Email : ", client->email, sizeof(client->email));
+        lireEmail("  Email : ", client->email, TAILLE_EMAIL);
         dejaPris = emailDejaUtilise(b, client->email, client->idClient);
         if (dejaPris == 1){
             afficherErreur("Cet email est deja utilise.");
         }
     } while (dejaPris == 1);
 }
-void saisirAdresse(Adresse *adresse){
-    lireTexte("  Rue : ", adresse->rue, sizeof(adresse->rue));
-    lireTexte("  Ville : ", adresse->ville, sizeof(adresse->ville));
-    lireChiffres("  Code postal (5 chiffres) : ", adresse->codePostal, sizeof(adresse->codePostal), 5);
-    lireTexte("  Pays : ", adresse->pays, sizeof(adresse->pays));
+void saisirAdresse(Adresse *adresse)
+{
+    lireTexte("  Rue : ", adresse->rue, TAILLE_RUE);
+    lireTexte("  Ville : ", adresse->ville, TAILLE_VILLE);
+    lireChiffres("  Code postal (5 chiffres) : ", adresse->codePostal, TAILLE_CODE_POSTAL, 5);
+    lireTexte("  Pays : ", adresse->pays, TAILLE_PAYS);
 }
-int choisirClient(Boutique *b){
+int choisirClient(Boutique *b)
+{
     int id;
     int indice;
+
     id = lireEntier("  Numero du client : ");
     indice = trouverIndiceClient(b, id);
-    if (indice == -1 || b->clients[indice].actif == 0)
-    {
+    if (indice == -1 || b->clients[indice].actif == 0){
         afficherErreur("Client introuvable.");
         return -1;
     }
     return indice;
 }
+
 /* - FONCTIONS DU MENU CLIENTS - */
 void ajouterClient(Boutique *b){
     Client *nouveau;
@@ -121,13 +125,12 @@ void ajouterClient(Boutique *b){
         placeDisponible = agrandirTableauClients(b);
     }
     if (placeDisponible == 1){
-        /* On remplit la premiere case libre */
         nouveau = &b->clients[b->nbClients];
         nouveau->idClient = b->idClientSuivant;
-        lireTexte("  Nom : ", nouveau->nom, sizeof(nouveau->nom));
-        lireTexte("  Prenom : ", nouveau->prenom, sizeof(nouveau->prenom));
+        lireTexte("  Nom : ", nouveau->nom, TAILLE_NOM);
+        lireTexte("  Prenom : ", nouveau->prenom, TAILLE_PRENOM);
         saisirEmailUnique(b, nouveau);
-        lireChiffres("  Telephone (10 chiffres) : ", nouveau->telephone, sizeof(nouveau->telephone), 10);
+        lireChiffres("  Telephone (10 chiffres) : ", nouveau->telephone, TAILLE_TELEPHONE, 10);
         saisirAdresse(&nouveau->adresse);
 
         nouveau->pointsFidelite = 0;
@@ -145,7 +148,6 @@ void modifierClient(Boutique *b){
     int indice;
     int choix;
     Client *client;
-
     afficherTitre("MODIFIER UN CLIENT");
     indice = choisirClient(b);
     if (indice != -1){
@@ -159,12 +161,11 @@ void modifierClient(Boutique *b){
             printf("  5. Modifier l'adresse\n");
             printf("  0. Terminer\n");
             choix = lireEntierBorne("  Votre choix : ", 0, 5);
-
             switch (choix){
-                case 1: lireTexte("  Nouveau nom : ", client->nom, sizeof(client->nom)); break;
-                case 2: lireTexte("  Nouveau prenom : ", client->prenom, sizeof(client->prenom)); break;
+                case 1: lireTexte("  Nouveau nom : ", client->nom, TAILLE_NOM); break;
+                case 2: lireTexte("  Nouveau prenom : ", client->prenom, TAILLE_PRENOM); break;
                 case 3: saisirEmailUnique(b, client); break;
-                case 4: lireChiffres("  Nouveau telephone (10 chiffres) : ", client->telephone, sizeof(client->telephone), 10); break;
+                case 4: lireChiffres("  Nouveau telephone (10 chiffres) : ", client->telephone, TAILLE_TELEPHONE, 10); break;
                 case 5: saisirAdresse(&client->adresse); break;
                 case 0: break;
             }
@@ -179,8 +180,7 @@ void supprimerClient(Boutique *b){
 
     afficherTitre("SUPPRIMER UN CLIENT");
     indice = choisirClient(b);
-    if (indice != -1)
-    {
+    if (indice != -1){
         client = &b->clients[indice];
 
         for (i = 0; i < client->nbCommandes; i++){
@@ -189,13 +189,11 @@ void supprimerClient(Boutique *b){
             }
         }
 
-        if (commandeEnCours == 1)
-        {
+        if (commandeEnCours == 1){
             afficherErreur("Suppression refusee : ce client a des commandes non annulees.");
         }
-        else
-        {
-            client->actif = 0;
+        else{
+            client->actif = 0;   /* suppression logique : le client reste en memoire */
             printf("  Client %d supprime.\n", client->idClient);
         }
     }
@@ -204,6 +202,7 @@ void afficherListeClients(Boutique *b){
     int i;
     int nbAffiches = 0;
     Client *client;
+
     afficherTitre("LISTE DES CLIENTS");
     printf("  ID\tNom\tPrenom\tEmail\tCommandes\tCA HT\tPoints\n");
     for (i = 0; i < b->nbClients; i++){
@@ -215,8 +214,7 @@ void afficherListeClients(Boutique *b){
             nbAffiches++;
         }
     }
-    if (nbAffiches == 0)
-    {
+    if (nbAffiches == 0){
         printf("  Aucun client enregistre.\n");
     }
 }
@@ -242,16 +240,13 @@ void afficherUnClient(Boutique *b){
         printf("\n");
         printf("  Points de fidelite : %d\n", client->pointsFidelite);
         printf("  Chiffre d'affaires HT : %.2f EUR\n", chiffreAffairesClient(client));
-
         printf("\n  Historique des commandes (%d) :\n", client->nbCommandes);
-        for (i = 0; i < client->nbCommandes; i++)
-        {
+        for (i = 0; i < client->nbCommandes; i++){
             commande = &client->commandes[i];
             printf("  - Commande %d du %d/%d/%d | %s | Total TTC : %.2f EUR\n",
                    commande->numero, commande->dateCommande.jour, commande->dateCommande.mois,
                    commande->dateCommande.annee, commande->statut, commande->montantTTC);
-            for (j = 0; j < commande->nbLignes; j++)
-            {
+            for (j = 0; j < commande->nbLignes; j++){
                 ligne = &commande->lignes[j];
                 printf("      %s\t%s\tx%d\t%.2f EUR\n",
                        ligne->refProduit, ligne->designation, ligne->quantite, ligne->sousTotalHT);
