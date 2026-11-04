@@ -218,7 +218,7 @@ void afficherListeClients(Boutique *b){
         printf("  Aucun client enregistre.\n");
     }
 }
-void afficherUnClient(Boutique *b){
+void afficherClient(Boutique *b){
     int indice;
     int i;
     int j;
