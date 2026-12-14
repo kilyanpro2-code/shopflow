@@ -1,165 +1,493 @@
-//
-// Created by Phat on 31/10/2026.
-//
-/* - Saisie et verification des donnees - */
+/* utils.c - Implementation du module "Saisie & validation" */
+
 #include "utils.h"
-#include <stdlib.h>
-/* - Affichage - */
-void afficherTitre(char titre[]){
-    printf("\n===== %s =====\n", titre);
-}
-void afficherErreur(char message[]){
-    printf("  [!] %s\n", message);
-}
-void afficherSucces(char message[]){
-    printf("  [OK] %s\n", message);
-}
-/* - Verification - */
-int contientQueDesChiffres(char texte[]){
-    int i;
+
+/* ====================== Saisie securisee ====================== */
+
+void lireLigne(char *buffer, int taille)
+{
     int longueur;
-    longueur = strlen(texte);
-    if (longueur == 0){
-        return 0;
-    }
-    for (i = 0; i < longueur; i++){
-        if (texte[i] < '0' || texte[i] > '9'){
-            return 0;
+    char reste[TAILLE_BUFFER];
+    bool fini = false;
+
+    buffer[0] = '\0';
+    if (fgets(buffer, taille, stdin) != NULL)
+    {
+        longueur = strlen(buffer);
+        if (longueur > 0 && buffer[longueur - 1] == '\n')
+        {
+            buffer[longueur - 1] = '\0';
+        }
+        else
+        {
+            /* Ligne trop longue : on jette le reste jusqu'au '\n' */
+            while (!fini)
+            {
+                if (fgets(reste, sizeof(reste), stdin) == NULL)
+                {
+                    fini = true;
+                }
+                else if (reste[strlen(reste) - 1] == '\n')
+                {
+                    fini = true;
+                }
+            }
         }
     }
-    return 1;
 }
-int validerEmail(char email[]){
-    int i;
+
+void saisirChaine(char *dest, int tailleMax, char *message)
+{
+    char tampon[TAILLE_BUFFER];
     int longueur;
-    int position = -1;
-    longueur = strlen(email);
+    bool valide;
+
+    do
+    {
+        valide = false;
+        printf("%s", message);
+        lireLigne(tampon, TAILLE_BUFFER);
+        longueur = strlen(tampon);
+        if (longueur == 0)
+        {
+            afficherErreur("Le champ ne peut pas etre vide.");
+        }
+        else if (longueur >= tailleMax)
+        {
+            printf("[ERREUR] %d caracteres maximum.\n", tailleMax - 1);
+        }
+        else
+        {
+            valide = true;
+        }
+    } while (!valide);
+
+    strcpy(dest, tampon);
+}
+
+int saisirEntier(char *message, int min, int max)
+{
+    char tampon[TAILLE_BUFFER];
+    int i, debut, nbChiffres, valeur;
+    bool valide;
+
+    do
+    {
+        valide = false;
+        valeur = 0;
+        printf("%s", message);
+        lireLigne(tampon, TAILLE_BUFFER);
+
+        debut = 0;
+        if (tampon[0] == '-')
+        {
+            debut = 1;
+        }
+        nbChiffres = strlen(tampon) - debut;
+
+        if (nbChiffres >= 1 && nbChiffres <= 9)
+        {
+            valide = true;
+            for (i = debut; tampon[i] != '\0'; i++)
+            {
+                if (tampon[i] < '0' || tampon[i] > '9')
+                {
+                    valide = false;
+                }
+                else
+                {
+                    valeur = valeur * 10 + (tampon[i] - '0');
+                }
+            }
+            if (debut == 1)
+            {
+                valeur = -valeur;
+            }
+        }
+
+        if (valide && (valeur < min || valeur > max))
+        {
+            valide = false;
+        }
+        if (!valide)
+        {
+            printf("[ERREUR] Entrez un entier entre %d et %d.\n", min, max);
+        }
+    } while (!valide);
+
+    return valeur;
+}
+
+float saisirReel(char *message, float min, float max)
+{
+    char tampon[TAILLE_BUFFER];
+    int i, nbChiffres, nbSeparateurs;
+    double valeur, diviseur;
+    float resultat = 0;
+    bool valide;
+
+    do
+    {
+        valide = true;
+        valeur = 0;
+        diviseur = 1;
+        nbChiffres = 0;
+        nbSeparateurs = 0;
+        printf("%s", message);
+        lireLigne(tampon, TAILLE_BUFFER);
+
+        for (i = 0; tampon[i] != '\0'; i++)
+        {
+            if (tampon[i] >= '0' && tampon[i] <= '9')
+            {
+                nbChiffres++;
+                valeur = valeur * 10 + (tampon[i] - '0');
+                if (nbSeparateurs == 1)
+                {
+                    diviseur = diviseur * 10;
+                }
+            }
+            else if (tampon[i] == '.' || tampon[i] == ',')
+            {
+                nbSeparateurs++;
+            }
+            else
+            {
+                valide = false;
+            }
+        }
+
+        if (nbChiffres < 1 || nbChiffres > 12 || nbSeparateurs > 1)
+        {
+            valide = false;
+        }
+
+        if (valide)
+        {
+            resultat = (float)(valeur / diviseur);
+            if (resultat < min || resultat > max)
+            {
+                valide = false;
+            }
+        }
+        if (!valide)
+        {
+            printf("[ERREUR] Entrez un nombre entre %.2f et %.2f.\n", min, max);
+        }
+    } while (!valide);
+
+    return resultat;
+}
+
+bool saisirOuiNon(char *message)
+{
+    char tampon[TAILLE_BUFFER];
+    bool reponse = false;
+    bool valide;
+
+    do
+    {
+        valide = false;
+        printf("%s (o/n) : ", message);
+        lireLigne(tampon, TAILLE_BUFFER);
+        if (strlen(tampon) == 1)
+        {
+            if (tampon[0] == 'o' || tampon[0] == 'O')
+            {
+                reponse = true;
+                valide = true;
+            }
+            else if (tampon[0] == 'n' || tampon[0] == 'N')
+            {
+                reponse = false;
+                valide = true;
+            }
+        }
+        if (!valide)
+        {
+            afficherErreur("Repondez par o ou n.");
+        }
+    } while (!valide);
+
+    return reponse;
+}
+
+void attendreEntree()
+{
+    char tampon[TAILLE_BUFFER];
+
+    printf("Appuyez sur Entree pour continuer...");
+    lireLigne(tampon, TAILLE_BUFFER);
+}
+
+/* ========================= Validation ========================= */
+
+bool estBissextile(int annee)
+{
+    bool resultat;
+
+    if ((annee % 4 == 0 && annee % 100 != 0) || (annee % 400 == 0))
+    {
+        resultat = true;
+    }
+    else
+    {
+        resultat = false;
+    }
+    return resultat;
+}
+
+int nbJoursDansMois(int mois, int annee)
+{
+    int resultat;
+
+    if (mois == 4 || mois == 6 || mois == 9 || mois == 11)
+    {
+        resultat = 30;
+    }
+    else if (mois == 2)
+    {
+        if (estBissextile(annee))
+        {
+            resultat = 29;
+        }
+        else
+        {
+            resultat = 28;
+        }
+    }
+    else if (mois >= 1 && mois <= 12)
+    {
+        resultat = 31;
+    }
+    else
+    {
+        resultat = 0;
+    }
+    return resultat;
+}
+
+bool validerDate(int jour, int mois, int annee)
+{
+    bool resultat = false;
+
+    if (annee >= ANNEE_MIN && annee <= ANNEE_MAX && mois >= 1 && mois <= 12)
+    {
+        if (jour >= 1 && jour <= nbJoursDansMois(mois, annee))
+        {
+            resultat = true;
+        }
+    }
+    return resultat;
+}
+
+bool estNumerique(char *chaine, int longueurAttendue)
+{
+    int i;
+    int longueur = strlen(chaine);
+    bool resultat = true;
+
+    if (longueur != longueurAttendue)
+    {
+        resultat = false;
+    }
+    for (i = 0; i < longueur; i++)
+    {
+        if (chaine[i] < '0' || chaine[i] > '9')
+        {
+            resultat = false;
+        }
+    }
+    return resultat;
+}
+
+bool validerEmail(char *email)
+{
+    int i;
+    int longueur = strlen(email);
+    int nbArobase = 0;
+    int posArobase = -1;
+    bool resultat;
+
     for (i = 0; i < longueur; i++)
     {
         if (email[i] == '@')
         {
-            position = i;
+            nbArobase++;
+            posArobase = i;
         }
     }
-    if (position > 0 && position < longueur - 1){
-        return 1;
+    if (nbArobase == 1 && posArobase > 0 && posArobase < longueur - 1)
+    {
+        resultat = true;
     }
-    return 0;
-}
-int validerChiffres(char texte[], int nombre)
-{
-    int longueur;
-    longueur = strlen(texte);
-    if (longueur == nombre && contientQueDesChiffres(texte) == 1){
-        return 1;
+    else
+    {
+        resultat = false;
     }
-    return 0;
+    return resultat;
 }
-int contientMotCle(char texte[], char motCle[]){
-    return strstr(texte, motCle) != NULL;
-}
-/* - Saisie - */
-void lireLigne(char ligne[], int taille)
-{
-    if (fgets(ligne, taille, stdin) == NULL){
-        ligne[0] = '\0';
-    }
-    ligne[strcspn(ligne, "\n")] = '\0';
-}
-int lireEntier(char message[]){
-    char ligne[200];
-    int valeur = 0;
-    int i;
-    int longueur;
-    int valide = 0;
 
-    while (valide == 0){
-        printf("%s", message);
-        lireLigne(ligne, sizeof(ligne));
-        longueur = strlen(ligne);
-        if (longueur >= 1 && longueur <= 9 && contientQueDesChiffres(ligne) == 1){
-            valeur = 0;
-            for (i = 0; i < longueur; i++)
-            {
-                valeur = valeur * 10 + (ligne[i] - '0');
-            }
-            valide = 1;
-        }
-        else{
-            afficherErreur("Veuillez saisir un nombre entier positif (9 chiffres maximum).");
-        }
-    }
-    return valeur;
-}
-int lireEntierBorne(char message[], int min, int max){
-    int valeur;
-    do{
-        valeur = lireEntier(message);
-        if (valeur < min || valeur > max){
-            printf("  [!] Le nombre doit etre entre %d et %d.\n", min, max);
-        }
-    } while (valeur < min || valeur > max);
-    return valeur;
-}
-void lireTexte(char message[], char destination[], int tailleMax){
-    char ligne[200];
-    int longueur;
-    int valide = 0;
-    while (valide == 0){
-        printf("%s", message);
-        lireLigne(ligne, sizeof(ligne));
-        longueur = strlen(ligne);
-        if (longueur == 0){
-            afficherErreur("Ce champ ne peut pas etre vide.");
-        }
-        else if (longueur >= tailleMax)   /* il faut aussi une case pour le '\0' */{
-            printf("  [!] Texte trop long (%d caracteres maximum).\n", tailleMax - 1);
-        }
-        else{
-            strcpy(destination, ligne);
-            valide = 1;
-        }
-    }
-}
-void lireEmail(char message[], char destination[], int tailleMax){
-    int valide;
-    do{
-        lireTexte(message, destination, tailleMax);
-        valide = validerEmail(destination);
-        if (valide == 0)
+/* ================= Saisies de champs structures ================ */
+
+void saisirDate(Date *d, char *message)
+{
+    bool valide;
+
+    printf("%s\n", message);
+    do
+    {
+        d->jour  = saisirEntier("  Jour  : ", 1, 31);
+        d->mois  = saisirEntier("  Mois  : ", 1, 12);
+        d->annee = saisirEntier("  Annee : ", ANNEE_MIN, ANNEE_MAX);
+        valide = validerDate(d->jour, d->mois, d->annee);
+        if (!valide)
         {
-            afficherErreur("Email invalide (exemple : julie@mail.fr).");
+            afficherErreur("Cette date n'existe pas, recommencez.");
         }
-    } while (valide == 0);
+    } while (!valide);
 }
-void lireChiffres(char message[], char destination[], int tailleMax, int nombre){
-    int valide;
-    do{
-        lireTexte(message, destination, tailleMax);
-        valide = validerChiffres(destination, nombre);
-        if (valide == 0)
+
+void saisirEmail(char *dest, int tailleMax)
+{
+    char tampon[TAILLE_BUFFER];
+    bool valide;
+
+    do
+    {
+        saisirChaine(tampon, tailleMax, "Email : ");
+        valide = validerEmail(tampon);
+        if (!valide)
         {
-            printf("  [!] Il faut exactement %d chiffres.\n", nombre);
+            afficherErreur("Email invalide (un seul '@', avec du texte autour).");
         }
-    } while (valide == 0);
+    } while (!valide);
+
+    strcpy(dest, tampon);
 }
-int saisirEntier(char message[], int min, int max){
-    return lireEntierBorne(message, min, max);
-}
-void saisirChaine(char destination[], int taille, char message[]){
-    lireTexte(message, destination, taille);
-}
-float saisirReel(char message[], float min, float max){
-    char ligne[200];
-    char *fin;
-    float valeur;
-    while (1){
-        printf("%s", message);
-        lireLigne(ligne, sizeof(ligne));
-        valeur = (float) strtod(ligne, &fin);
-        if (fin != ligne && *fin == '\0' && valeur >= min && valeur <= max){
-            return valeur;
+
+void saisirTelephone(char *dest)
+{
+    char tampon[TAILLE_BUFFER];
+    bool valide;
+
+    do
+    {
+        printf("Telephone (%d chiffres) : ", LONGUEUR_TELEPHONE);
+        lireLigne(tampon, TAILLE_BUFFER);
+        valide = estNumerique(tampon, LONGUEUR_TELEPHONE);
+        if (!valide)
+        {
+            printf("[ERREUR] Il faut exactement %d chiffres.\n", LONGUEUR_TELEPHONE);
         }
-        printf("  [!] Saisissez un nombre entre %.2f et %.2f.\n", min, max);
+    } while (!valide);
+
+    strcpy(dest, tampon);
+}
+
+void saisirCodePostal(char *dest)
+{
+    char tampon[TAILLE_BUFFER];
+    bool valide;
+
+    do
+    {
+        printf("Code postal (%d chiffres) : ", LONGUEUR_CODE_POSTAL);
+        lireLigne(tampon, TAILLE_BUFFER);
+        valide = estNumerique(tampon, LONGUEUR_CODE_POSTAL);
+        if (!valide)
+        {
+            printf("[ERREUR] Il faut exactement %d chiffres.\n", LONGUEUR_CODE_POSTAL);
+        }
+    } while (!valide);
+
+    strcpy(dest, tampon);
+}
+
+void saisirAdresse(Adresse *a)
+{
+    saisirChaine(a->rue, TAILLE_RUE, "Rue : ");
+    saisirChaine(a->ville, TAILLE_VILLE, "Ville : ");
+    saisirCodePostal(a->codePostal);
+    saisirChaine(a->pays, TAILLE_PAYS, "Pays : ");
+}
+
+/* ===================== Outils de recherche ==================== */
+
+char enMinuscule(char c)
+{
+    char resultat = c;
+
+    if (c >= 'A' && c <= 'Z')
+    {
+        resultat = (char)(c - 'A' + 'a');
     }
+    return resultat;
+}
+
+bool contientMotCle(char *texte, char *motCle)
+{
+    int i, j;
+    int longTexte = strlen(texte);
+    int longMot = strlen(motCle);
+    bool trouve = false;
+
+    for (i = 0; i + longMot <= longTexte && !trouve; i++)
+    {
+        j = 0;
+        while (j < longMot && enMinuscule(texte[i + j]) == enMinuscule(motCle[j]))
+        {
+            j++;
+        }
+        if (j == longMot)
+        {
+            trouve = true;
+        }
+    }
+    return trouve;
+}
+
+/* ====================== Affichage formate ===================== */
+
+void afficherSeparateur(char symbole)
+{
+    int i;
+
+    for (i = 0; i < LARGEUR_LIGNE; i++)
+    {
+        printf("%c", symbole);
+    }
+    printf("\n");
+}
+
+void afficherTitre(char *titre)
+{
+    afficherSeparateur('=');
+    printf("  %s\n", titre);
+    afficherSeparateur('=');
+}
+
+void afficherDate(Date *d)
+{
+    printf("%d/%d/%d", d->jour, d->mois, d->annee);
+}
+
+void afficherAdresse(Adresse *a)
+{
+    printf("%s, %s %s, %s", a->rue, a->codePostal, a->ville, a->pays);
+}
+
+void afficherMontant(float montant)
+{
+    printf("%.2f EUR", montant);
+}
+
+void afficherErreur(char *message)
+{
+    printf("[ERREUR] %s\n", message);
+}
+
+void afficherSucces(char *message)
+{
+    printf("[OK] %s\n", message);
 }

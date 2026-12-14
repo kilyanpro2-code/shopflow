@@ -9,18 +9,7 @@ affiche les menus, puis libère toute la mémoire à la fin. */
 #include "utils.h"
 #include "client.h"
 #include "statistique.h"
-
-/* ==========================================================================
- * STUBS : affichent un message pour PROUVER que l'appel arrive.
- * A REMPLACER par les vraies fonctions des modules au fil des seances.
- * ========================================================================== */
-
-
-
-
-/* --- Module COMMANDES ----------------------------------------------------- */
-void creerCommande(void)       { printf("  [STUB] creerCommande - a implementer dans commande.c\n"); }
-void afficherUneCommande(void) { printf("  [STUB] afficherUneCommande - a implementer dans commande.c\n"); }
+#include "commande.h"
 
 /* ==========================================================================
  * SOUS-MENUS : un seul motif a retenir, applique 4 fois.
@@ -81,7 +70,7 @@ static void menuClients(Boutique *b)
     }
     while (choix != 0);
 }
-static void menuCommandes(void)
+static void menuCommandes(Boutique *b)
 {
     int choix;
     do
@@ -89,14 +78,26 @@ static void menuCommandes(void)
         printf("\n===== GESTION DES COMMANDES =====\n");
         printf("  1. Creer une commande\n");
         printf("  2. Afficher une commande\n");
+        printf("  3. Ajouter une ligne a une commande\n");
+        printf("  4. Supprimer une ligne d'une commande\n");
+        printf("  5. Changer le statut d'une commande\n");
+        printf("  6. Annuler une commande\n");
+        printf("  7. Appliquer un code promo\n");
+        printf("  8. Afficher l'historique des operations\n");
         printf("  0. Retour au menu principal\n");
-        choix = saisirEntier("  Votre choix : ", 0, 2);
+        choix = saisirEntier("  Votre choix : ", 0, 8);
 
         switch (choix)
         {
-            case 1: creerCommande();       break;
-            case 2: afficherUneCommande(); break;
-            case 0:                        break;
+            case 1: creerCommande(b);         break;
+            case 2: afficherUneCommande(b);   break;
+            case 3: ajouterLigne(b);          break;
+            case 4: supprimerLigne(b);        break;
+            case 5: changerStatut(b);         break;
+            case 6: annulerCommande(b);       break;
+            case 7: appliquerCodePromo(b);    break;
+            case 8: afficherHistorique(b);    break;
+            case 0:                           break;
             default: printf("  [!] Choix invalide.\n"); break;
         }
     } while (choix != 0);
@@ -142,7 +143,7 @@ int main(void) {
     }
 
     printf("==============================================\n");
-    printf("  SHOPFLOW - Boutique en ligne (squelette)\n");
+    printf("  SHOPFLOW - Boutique en ligne\n");
     printf("==============================================\n");
 
     do
@@ -159,7 +160,7 @@ int main(void) {
         {
             case 1: menuProduits(&boutique);     break;
             case 2: menuClients(&boutique);      break;
-            case 3: menuCommandes();    break;
+            case 3: menuCommandes(&boutique);    break;
             case 4: menuStatistiques(&boutique); break;
             case 0: printf("\n  Au revoir !\n"); break;
             default: printf("  [!] Choix invalide.\n"); break;

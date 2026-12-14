@@ -53,6 +53,7 @@ typedef struct
     float montantTTC;
     float fraisPort;
     Adresse adresseLivraison;
+    char codePromo[12];   // vide = pas de code promo
 } Commande;
 typedef struct
 {
@@ -70,6 +71,25 @@ typedef struct
 } Client;
 typedef struct
 {
+    int numeroCommande;
+    char action[40];
+    float montantTTC;
+} Operation;
+typedef struct
+{
+    char reference[12];
+    int quantite;
+} LigneDemo;   // une ligne d'une commande de demo
+typedef struct
+{
+    int idClient;
+    Date date;
+    char statut[20];
+    int nbLignes;
+    LigneDemo lignes[5];
+} CommandeDemo;   // description d'une commande de demo (5 lignes au maximum)
+typedef struct
+{
     char nom[50];
     Produit *produits;   // tableau dynamique (malloc)
     int nbProduits;
@@ -79,6 +99,9 @@ typedef struct
     int capaciteClients;
     int numeroSuivant;
     int idClientSuivant;
+    Operation *historique;   // tableau dynamique (malloc)
+    int nbOperations;
+    int capaciteOperations;
 } Boutique;
 
 #endif //SHOPFLOW_TYPES_H
