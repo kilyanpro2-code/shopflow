@@ -1,5 +1,6 @@
 /* utils.c - Implementation du module "Saisie & validation" */
 
+#include <stdlib.h>
 #include "utils.h"
 
 /* ====================== Saisie securisee ====================== */
@@ -33,6 +34,13 @@ void lireLigne(char *buffer, int taille)
                 }
             }
         }
+    }
+    else
+    {
+        /* Fin de saisie (Ctrl+D, Ctrl+Z ou fin de fichier) : on quitte
+           proprement au lieu de redemander la saisie en boucle. */
+        printf("\nFin de saisie, fermeture de ShopFlow.\n");
+        exit(EXIT_SUCCESS);
     }
 }
 
